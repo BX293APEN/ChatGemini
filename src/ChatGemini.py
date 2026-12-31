@@ -49,10 +49,8 @@ class ChatGemini(GoogleTOKENControl):
         model           = "gemini-helium",                  # モデル
         system_prompt   = "フレンドリーに短く答えてください",  # Geminiの初期設定(リセット(self.reset())後も適用)
         history         = True,                             # Gemini 会話履歴保持
-        saveToken       = False,                            # トークンをファイルに保存する
-        option          = {
-            "thinking_level": "medium"                      # Gemini の生成設定
-        }
+        saveToken       = True,                             # トークンをファイルに保存する
+        option_gemini   = {"thinking_level": "medium"}      # Gemini の生成設定
     ):
         """
         ## 初期化(認証まで行う)
@@ -62,10 +60,10 @@ class ChatGemini(GoogleTOKENControl):
         | `model` | `str` | `"gemini-helium"` | モデル名 |
         | `system_prompt` | `str` | `"フレンドリーに短く答えてください"` | 初期設定(リセット後も適用) |
         | `history` | `bool` | `True` | 会話履歴を引き継ぐか |
-        | `saveToken` | `bool` | `False` | トークンをファイルに保存するか |
-        | `option` | `dict` | `{"thinking_level": "medium"}` | Gemini の生成設定(`generation_config` として送る) |
+        | `saveToken` | `bool` | `True` | トークンをファイルに保存するか |
+        | `option_gemini` | `dict` | `{"thinking_level": "medium"}` | Gemini の生成設定(`generation_config` として送る) |
 
-        ### `option` のキー
+        ### `option_gemini` のキー
 
         | キー | 型 | 説明 |
         |---|---|---|
@@ -102,7 +100,7 @@ class ChatGemini(GoogleTOKENControl):
         self.model = model
         self.system_prompt = system_prompt
         self.history = history
-        self.option_gemini = dict(option)  # `self.option` は親クラスが認証用に使う
+        self.option_gemini = dict(option_gemini)
         self.reset()
         self._session = AuthorizedSession(self.get())
 
