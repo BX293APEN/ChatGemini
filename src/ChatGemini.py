@@ -37,6 +37,7 @@ class ChatGemini(GoogleTOKENControl):
     | `model` | `str` | モデル名 |
     | `system_prompt` | `str` | Gemini への初期設定 |
     | `history` | `bool` | 会話履歴を引き継ぐか |
+    | `option_gemini` | `dict` | Gemini の生成設定 |
     | `last_id` | `str \\| None` | 直前の応答の ID。`None` は新しい会話 |
     """
 
@@ -48,7 +49,10 @@ class ChatGemini(GoogleTOKENControl):
         model           = "gemini-helium",                  # モデル
         system_prompt   = "フレンドリーに短く答えてください",  # Geminiの初期設定(リセット(self.reset())後も適用)
         history         = True,                             # Gemini 会話履歴保持
-        saveToken       = True                             # トークンをファイルに保存する
+        saveToken       = False,                            # トークンをファイルに保存する
+        option          = {
+            "thinking_level": "medium"                      # Gemini の生成設定
+        }
     ):
         """
         ## 初期化(認証まで行う)
@@ -59,6 +63,24 @@ class ChatGemini(GoogleTOKENControl):
         | `system_prompt` | `str` | `"フレンドリーに短く答えてください"` | 初期設定(リセット後も適用) |
         | `history` | `bool` | `True` | 会話履歴を引き継ぐか |
         | `saveToken` | `bool` | `False` | トークンをファイルに保存するか |
+        | `option` | `dict` | `{"thinking_level": "medium"}` | Gemini の生成設定(`generation_config` として送る) |
+
+        ### `option` のキー
+
+        | キー | 型 | 説明 |
+        |---|---|---|
+        | `thinking_level` | `str` | 思考の深さ。省略すると `"high"`(モデルの既定値) |
+        | `max_output_tokens` | `int` | 出力トークン数の上限 |
+
+        ### `thinking_level` の値
+
+        | 値 | 傾向 |
+        |---|---|
+        | `"minimal"` | 思考が最も少なく速い |
+        | `"low"` | 速さ重視 |
+        | `"medium"` | 速さと精度の中間 |
+        | `"high"` | 精度重視(モデルの既定値) |
+        | `"xhigh"` | 最も深く考える |
         """
         base_dir = Path(__file__).resolve().parent
         super().__init__(
@@ -80,6 +102,7 @@ class ChatGemini(GoogleTOKENControl):
         self.model = model
         self.system_prompt = system_prompt
         self.history = history
+        self.option_gemini = dict(option)  # `self.option` は親クラスが認証用に使う
         self.reset()
         self._session = AuthorizedSession(self.get())
 
@@ -108,6 +131,7 @@ class ChatGemini(GoogleTOKENControl):
             "model": self.model,
             "input": prompt,
             "system_instruction": self.system_prompt,  # 引き継がれないので毎回送る
+            "generation_config": self.option_gemini,
             "store": self.history,                     # 履歴を使わないならサーバに残さない
         }
         if self.history and self.last_id:
