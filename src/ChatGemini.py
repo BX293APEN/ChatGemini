@@ -153,7 +153,5 @@ class ChatGemini(GoogleTOKENControl):
 
 if __name__ == "__main__":
     with ChatGemini() as gemini: 
-        print(gemini.ask("日本の首都は？"))
-        print(gemini.ask("アメリカの首都は？"))
-        print(gemini.ask("reset"))     # 会話履歴をソフトリセット (ハードリセットは無料枠の予定なので1日くらいで自動的に消えるはず)
-        print(gemini.ask("日本の首都は？"))
+        while True:
+            print(gemini.ask(input("> ")))
