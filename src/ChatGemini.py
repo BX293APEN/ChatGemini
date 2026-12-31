@@ -50,7 +50,9 @@ class ChatGemini(GoogleTOKENControl):
         system_prompt   = "フレンドリーに短く答えてください",  # Geminiの初期設定(リセット(self.reset())後も適用)
         history         = True,                             # Gemini 会話履歴保持
         saveToken       = True,                             # トークンをファイルに保存する
-        option_gemini   = {"thinking_level": "medium"}      # Gemini の生成設定
+        option_gemini   = {                                 # Gemini の生成設定
+            "thinking_level": "medium"
+        }
     ):
         """
         ## 初期化(認証まで行う)
